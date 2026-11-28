@@ -1,0 +1,944 @@
+<!-- /home/mrak/projects/ESP-IDF/esp-router2/components/web_server/admin.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiona-Net :: Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --crystal: #00f3ff;
+            --projection: #ff7800;
+            --bg-dark: #0a0e17;
+            --bg-panel: #1a1f2d;
+            --success: #00ff00;
+            --danger: #ff3333;
+            --emulation: #ffcc00;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background: var(--bg-dark);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            background-image:
+                linear-gradient(to right, rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .header {
+            max-width: 1100px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--crystal);
+            text-shadow: 0 0 15px var(--crystal);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 0;
+            font-size: 22px;
+        }
+        .nav-link {
+            color: var(--projection);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .nav-link:hover { opacity: 1; }
+
+        .mode-banner {
+            max-width: 1100px;
+            margin: 0 auto 20px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .mode-banner.real {
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--crystal);
+            color: var(--crystal);
+        }
+        .mode-banner.emu {
+            background: rgba(255, 204, 0, 0.15);
+            border: 1px solid var(--emulation);
+            color: var(--emulation);
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.3);
+        }
+
+        .panel {
+            max-width: 1100px;
+            margin: 0 auto 20px;
+            background: rgba(26, 31, 45, 0.85);
+            border: 1px solid var(--crystal);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--crystal);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+            padding-bottom: 8px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .info-item {
+            background: rgba(10, 14, 23, 0.6);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .info-label {
+            font-size: 10px;
+            color: #666;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .info-value {
+            font-size: 18px;
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            margin-top: 4px;
+        }
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .add-form input {
+            background: rgba(10, 14, 23, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .add-form input:focus {
+            border-color: var(--projection);
+            box-shadow: 0 0 8px rgba(255, 120, 0, 0.3);
+        }
+        .add-form input[name="mac"]   { width: 200px; font-family: monospace; }
+        .add-form input[name="alias"] { width: 220px; }
+        .btn {
+            background: var(--crystal);
+            color: #000;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 1px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: var(--projection);
+            box-shadow: 0 0 10px var(--projection);
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--crystal);
+            color: var(--crystal);
+        }
+        .btn-secondary:hover {
+            background: var(--crystal);
+            color: #000;
+        }
+        .btn-danger {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+            box-shadow: 0 0 10px var(--danger);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        th {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--crystal);
+            font-size: 11px;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+        td { font-size: 15px; }
+        .mac { font-family: monospace; color: #888; font-size: 13px; }
+        .ip { color: var(--crystal); font-family: 'Orbitron', sans-serif; font-size: 13px; }
+        .offline td { opacity: 0.55; }
+        .alias-input {
+            background: transparent;
+            border: 1px dashed transparent;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 4px;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .alias-input:hover { border-color: var(--crystal); }
+        .alias-input:focus {
+            border-color: var(--projection);
+            background: rgba(255, 120, 0, 0.1);
+        }
+        .status-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .dot-ok { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .dot-err { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+        .dot-off { background: #555; }
+        .dot-emu { background: var(--emulation); box-shadow: 0 0 8px var(--emulation); }
+
+        .btn-remove {
+            background: transparent;
+            border: 1px solid rgba(255, 51, 51, 0.4);
+            color: var(--danger);
+            font-size: 16px;
+            font-weight: 700;
+            width: 30px; height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            line-height: 1;
+        }
+        .btn-remove:hover {
+            background: var(--danger);
+            color: #fff;
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        .calib-row {
+            display: grid;
+            grid-template-columns: 180px 1fr 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .calib-row:last-child { border-bottom: none; }
+        .calib-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: var(--crystal);
+        }
+        .calib-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: #fff;
+        }
+        .calib-value small {
+            display: block;
+            color: #666;
+            font-size: 10px;
+            margin-top: 2px;
+            letter-spacing: 0;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .calib-input {
+            background: rgba(10, 14, 23, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            outline: none;
+            width: 100%;
+        }
+        .calib-input:focus {
+            border-color: var(--projection);
+            box-shadow: 0 0 8px rgba(255, 120, 0, 0.3);
+        }
+        .calib-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .calib-hint {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .calib-reset-row {
+            margin-top: 15px;
+            text-align: right;
+        }
+        .pid-recalib-row {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .pid-recalib-hint {
+            font-size: 12px;
+            color: #888;
+            font-family: 'Rajdhani', sans-serif;
+            max-width: 650px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Fiona-Net :: Admin</h1>
+        <a href="/" class="nav-link">← ПРИБОРКА</a>
+    </div>
+
+    <div class="mode-banner real" id="mode-banner">
+        MODE: <span id="mode-text">...</span>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">Диагностика</div>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">ELM (BT)</div>
+                <div class="info-value"><span class="status-dot dot-err" id="dot-elm"></span><span id="txt-elm">--</span></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">OBD (ЭБУ)</div>
+                <div class="info-value"><span class="status-dot dot-err" id="dot-obd"></span><span id="txt-obd">--</span></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">UDP TX</div>
+                <div class="info-value" id="udp-tx">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">UDP RX</div>
+                <div class="info-value" id="udp-rx">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Fuel (счётчик)</div>
+                <div class="info-value" id="fuel-cnt">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Dist (счётчик)</div>
+                <div class="info-value" id="dist-cnt">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Передача</div>
+                <div class="info-value" id="gear">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Расход (л/100)</div>
+                <div class="info-value" id="fuel-l100">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Стекло</div>
+                <div class="info-value" id="temp-glass">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Салон</div>
+                <div class="info-value" id="temp-cabin">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Улица</div>
+                <div class="info-value" id="temp-outside">--</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Конденсат</div>
+                <div class="info-value" id="condensation">--</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">Калибровка коэффициентов</div>
+        <div class="calib-hint">
+            Порядок: нажми «Снапшот», проедь известное расстояние / потрать известное топливо, введи эталон, нажми «Применить».
+            Коэффициенты перемножаются мультипликативно — повторная калибровка не сбивает предыдущую.
+        </div>
+
+        <div class="calib-row">
+            <div class="calib-label">Пробег (k_odo)</div>
+            <div class="calib-value">
+                <span id="calib-k-odo">--</span>
+                <small>по приборке</small>
+            </div>
+            <input type="number" step="0.001" class="calib-input" id="calib-odo-input"
+                   placeholder="n1 миль (по приборке)">
+            <div class="calib-actions">
+                <button class="btn btn-secondary" onclick="calibSnapshot('odo')">Снапшот</button>
+                <button class="btn" onclick="calibApply('odo')">Применить</button>
+            </div>
+        </div>
+
+        <div class="calib-row">
+            <div class="calib-label">Топливо (k_fuel)</div>
+            <div class="calib-value">
+                <span id="calib-k-fuel">--</span>
+                <small>по реальному расходу</small>
+            </div>
+            <input type="number" step="0.01" class="calib-input" id="calib-fuel-input"
+                   placeholder="m литров (реально потрачено)">
+            <div class="calib-actions">
+                <button class="btn btn-secondary" onclick="calibSnapshot('fuel')">Снапшот</button>
+                <button class="btn" onclick="calibApply('fuel')">Применить</button>
+            </div>
+        </div>
+
+        <div class="calib-row">
+            <div class="calib-label">Резина (k_tire)</div>
+            <div class="calib-value">
+                <span id="calib-k-tire">--</span>
+                <small>по GPS (длинный маршрут)</small>
+            </div>
+            <input type="number" step="0.1" class="calib-input" id="calib-tire-input"
+                   placeholder="n км (по GPS)">
+            <div class="calib-actions">
+                <button class="btn btn-secondary" onclick="calibSnapshot('tire')">Снапшот</button>
+                <button class="btn" onclick="calibApply('tire')">Применить</button>
+            </div>
+        </div>
+
+        <div class="calib-row">
+            <div class="calib-label">Итог пробега</div>
+            <div class="calib-value">
+                <span id="calib-k-distance">--</span>
+                <small>k_odo × k_tire</small>
+            </div>
+            <div></div>
+            <div></div>
+        </div>
+
+        <div class="calib-reset-row">
+            <button class="btn btn-danger" onclick="calibReset()">Сбросить калибровку коэффициентов</button>
+        </div>
+
+        <div class="pid-recalib-row">
+            <div class="pid-recalib-hint">
+                Перекалибровка таймингов PID: сотрёт таблицу из NVS (коэффициенты и счётчики не трогает),
+                перезагрузит ESP. Следующие ~50 секунд после старта ESP будет занята замерами
+                (MAF / Speed / RPM, 100 кругов), машина должна быть заведена.
+            </div>
+            <button class="btn btn-danger" onclick="pidRecalibrate()">Перекалибровать тайминги PID</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">Калибровка датчиков</div>
+        <div class="calib-hint">
+            NTC (стекло): 3 точки. Введи реальную температуру (по ИК-градуснику), нажми «Добавить точку».
+            Пока заполнено меньше 3 точек, используется дефолтная бета-формула.
+            H11: offset температуры в градусах (может быть отрицательным).
+        </div>
+
+        <div class="calib-row">
+            <div class="calib-label">NTC точки (0..3)</div>
+            <div class="calib-value">
+                <span id="ntc-points">0</span> / 3
+                <small>заполнено</small>
+            </div>
+            <input type="number" step="0.1" class="calib-input" id="ntc-input"
+                   placeholder="реальная T стекла (°C)">
+            <div class="calib-actions">
+                <button class="btn" onclick="ntcAddPoint()">Добавить точку</button>
+                <button class="btn btn-danger" onclick="ntcResetPoints()">Сброс</button>
+            </div>
+        </div>
+
+        <div class="calib-row">
+            <div class="calib-label">H11 салон offset</div>
+            <div class="calib-value">
+                <span id="h11-cabin-off">0.0</span>
+                <small>°C</small>
+            </div>
+            <input type="number" step="0.1" class="calib-input" id="h11-cabin-input"
+                   placeholder="offset (°C, может быть -)">
+            <div class="calib-actions">
+                <button class="btn" onclick="h11SetOffset(true)">Применить</button>
+                <button class="btn btn-danger" onclick="h11ResetOffset(true)">Сброс</button>
+            </div>
+        </div>
+
+        <div class="calib-row">
+            <div class="calib-label">H11 улица offset</div>
+            <div class="calib-value">
+                <span id="h11-outside-off">0.0</span>
+                <small>°C</small>
+            </div>
+            <input type="number" step="0.1" class="calib-input" id="h11-outside-input"
+                   placeholder="offset (°C, может быть -)">
+            <div class="calib-actions">
+                <button class="btn" onclick="h11SetOffset(false)">Применить</button>
+                <button class="btn btn-danger" onclick="h11ResetOffset(false)">Сброс</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">Устройства</div>
+
+        <form class="add-form" onsubmit="return addDevice(event)">
+            <input type="text" name="mac" placeholder="AA:BB:CC:DD:EE:FF"
+                   pattern="[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}"
+                   title="MAC в формате XX:XX:XX:XX:XX:XX" required>
+            <input type="text" name="alias" placeholder="Имя устройства" required>
+            <button type="submit" class="btn">ДОБАВИТЬ</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STATUS</th>
+                    <th>MAC</th>
+                    <th>IP</th>
+                    <th>ALIAS</th>
+                    <th>CONNECTED</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="device-list">
+                <tr><td colspan="6" style="color:#555;">Загрузка...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function formatTime(sec) {
+            if (!sec) return '—';
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = Math.floor(sec % 60);
+            return String(h).padStart(2, '0') + ':' +
+                   String(m).padStart(2, '0') + ':' +
+                   String(s).padStart(2, '0');
+        }
+
+        function setDot(id, ok) {
+            document.getElementById(id).className =
+                'status-dot ' + (ok ? 'dot-ok' : 'dot-err');
+        }
+
+        function updateDevicesTable(devices) {
+            const tbody = document.getElementById('device-list');
+            const existing = {};
+            Array.from(tbody.children).forEach(tr => {
+                const mac = tr.getAttribute('data-mac');
+                if (mac) existing[mac] = tr;
+            });
+
+            const seen = new Set();
+
+            devices.forEach(d => {
+                seen.add(d.mac);
+                let tr = existing[d.mac];
+
+                if (!tr) {
+                    tr = document.createElement('tr');
+                    tr.setAttribute('data-mac', d.mac);
+                    tr.innerHTML =
+                        '<td><span class="status-dot"></span><span class="status-text"></span></td>' +
+                        '<td class="mac">' + d.mac + '</td>' +
+                        '<td class="ip"></td>' +
+                        '<td><input type="text" class="alias-input" ' +
+                             'data-mac="' + d.mac + '" ' +
+                             'onchange="updateAlias(this)" ' +
+                             'onkeydown="if(event.key===\'Enter\') this.blur()"></td>' +
+                        '<td class="time"></td>' +
+                        '<td><button class="btn-remove" ' +
+                             'data-mac="' + d.mac + '" ' +
+                             'onclick="removeDevice(this)">×</button></td>';
+                    tbody.appendChild(tr);
+                }
+
+                const online = !!d.online;
+                tr.className = online ? '' : 'offline';
+                const dot = tr.querySelector('.status-dot');
+                dot.className = 'status-dot ' + (online ? 'dot-ok' : 'dot-off');
+                tr.querySelector('.status-text').textContent = online ? 'ONLINE' : 'OFFLINE';
+                tr.querySelector('.ip').textContent = online ? d.ip : '—';
+                const inp = tr.querySelector('.alias-input');
+                if (document.activeElement !== inp && inp.value !== (d.alias || '')) {
+                    inp.value = d.alias || '';
+                }
+                tr.querySelector('.time').textContent = formatTime(d.connected_sec);
+            });
+
+            Object.keys(existing).forEach(mac => {
+                if (!seen.has(mac)) existing[mac].remove();
+            });
+
+            if (devices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color:#555;">Нет устройств</td></tr>';
+            }
+        }
+
+        async function updateAlias(input) {
+            const mac = input.getAttribute('data-mac');
+            const alias = input.value.trim();
+            if (!alias) return;
+            try {
+                const r = await fetch('/api/alias', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mac: mac, alias: alias })
+                });
+                if (r.ok) {
+                    input.style.borderColor = 'var(--success)';
+                    setTimeout(() => input.style.borderColor = 'transparent', 1000);
+                } else {
+                    throw new Error(await r.text());
+                }
+            } catch (e) {
+                console.error(e);
+                input.style.borderColor = 'var(--danger)';
+            }
+        }
+
+        async function addDevice(ev) {
+            ev.preventDefault();
+            const form = ev.target;
+            const mac = form.mac.value.trim().toUpperCase();
+            const alias = form.alias.value.trim();
+            if (!mac || !alias) return false;
+            try {
+                const r = await fetch('/api/alias', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mac: mac, alias: alias })
+                });
+                if (r.ok) {
+                    form.reset();
+                    poll();
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+            return false;
+        }
+
+        async function removeDevice(btn) {
+            const mac = btn.getAttribute('data-mac');
+            if (!confirm('Удалить ' + mac + ' из белого списка?')) return;
+            try {
+                const r = await fetch('/api/device/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mac: mac })
+                });
+                if (!r.ok) alert('Ошибка: ' + await r.text());
+                poll();
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+        }
+
+        function updateModeBanner(emulation) {
+            const banner = document.getElementById('mode-banner');
+            const text = document.getElementById('mode-text');
+            if (emulation) {
+                banner.className = 'mode-banner emu';
+                text.textContent = 'EMULATION (GPIO13 = GND)';
+            } else {
+                banner.className = 'mode-banner real';
+                text.textContent = 'REAL (Fiona actual)';
+            }
+        }
+
+        async function calibSnapshot(type) {
+            try {
+                const r = await fetch('/api/calibration/snapshot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: type })
+                });
+                if (r.ok) {
+                    alert('Снапшот ' + type + ' сохранён. Теперь проедь/потрать, потом введи эталон и нажми «Применить».');
+                    poll();
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+        }
+
+        async function calibApply(type) {
+            let value;
+            if (type === 'odo') {
+                value = parseFloat(document.getElementById('calib-odo-input').value);
+            } else if (type === 'fuel') {
+                value = parseFloat(document.getElementById('calib-fuel-input').value);
+            } else if (type === 'tire') {
+                value = parseFloat(document.getElementById('calib-tire-input').value);
+            }
+            if (!value || value <= 0) {
+                alert('Введи положительное число');
+                return;
+            }
+            if (!confirm('Применить калибровку ' + type + ' = ' + value + '?')) return;
+            try {
+                const r = await fetch('/api/calibration/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: type, value: value })
+                });
+                if (r.ok) {
+                    alert('Калибровка ' + type + ' применена');
+                    document.getElementById('calib-' + type + '-input').value = '';
+                    poll();
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+        }
+
+        async function calibReset() {
+            if (!confirm('Сбросить все коэффициенты в 1.0? Базы снапшотов останутся.')) return;
+            try {
+                const r = await fetch('/api/calibration/reset', { method: 'POST' });
+                if (r.ok) {
+                    alert('Калибровка сброшена');
+                    poll();
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+        }
+
+        async function pidRecalibrate() {
+            if (!confirm('Стереть таблицу таймингов PID и перезагрузить ESP?\n\n' +
+                         'Коэффициенты топлива/пробега и счётчики НЕ будут тронуты.\n' +
+                         'После перезагрузки ESP ~50 секунд будет калиброваться.\n' +
+                         'Машина должна быть заведена, ЭБУ доступен.')) return;
+            try {
+                const r = await fetch('/api/pid/recalibrate', { method: 'POST' });
+                if (r.ok) {
+                    alert('ESP перезагружается. Через ~50 секунд открой админку снова — увидишь новые тайминги в логах.');
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                // ESP перезагружается — fetch может отвалиться, это нормально.
+                alert('ESP перезагружается...');
+            }
+        }
+
+        function updateCalibration(dt) {
+            document.getElementById('calib-k-odo').textContent =
+                (dt.k_odo !== undefined) ? Number(dt.k_odo).toFixed(4) : '--';
+            document.getElementById('calib-k-fuel').textContent =
+                (dt.k_fuel !== undefined) ? Number(dt.k_fuel).toFixed(4) : '--';
+            document.getElementById('calib-k-tire').textContent =
+                (dt.k_tire !== undefined) ? Number(dt.k_tire).toFixed(4) : '--';
+            document.getElementById('calib-k-distance').textContent =
+                (dt.k_distance !== undefined) ? Number(dt.k_distance).toFixed(4) : '--';
+
+            document.getElementById('ntc-points').textContent = dt.ntc_points || 0;
+            document.getElementById('h11-cabin-off').textContent =
+                (dt.h11_cabin_off !== undefined) ? Number(dt.h11_cabin_off).toFixed(1) : '0.0';
+            document.getElementById('h11-outside-off').textContent =
+                (dt.h11_outside_off !== undefined) ? Number(dt.h11_outside_off).toFixed(1) : '0.0';
+        }
+
+        async function ntcAddPoint() {
+            const val = parseFloat(document.getElementById('ntc-input').value);
+            if (isNaN(val)) { alert('Введи число'); return; }
+            const idx = parseInt(document.getElementById('ntc-points').textContent) % 3;
+
+            try {
+                const r = await fetch('/api/sensors/calibration', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: 'ntc', index: idx, value: val })
+                });
+                if (r.ok) {
+                    document.getElementById('ntc-input').value = '';
+                    poll();
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+        }
+
+        async function ntcResetPoints() {
+            alert('Сброс точек NTC пока не реализован через веб-интерфейс. ' +
+                  'Перезагрузите ESP с пустой NVS или используйте serial.');
+        }
+
+        async function h11SetOffset(isCabin) {
+            let val;
+            if (isCabin) {
+                val = parseFloat(document.getElementById('h11-cabin-input').value);
+            } else {
+                val = parseFloat(document.getElementById('h11-outside-input').value);
+            }
+            if (isNaN(val)) { alert('Введи число'); return; }
+
+            try {
+                const r = await fetch('/api/sensors/calibration', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: isCabin ? 'h11_cabin' : 'h11_outside',
+                        value: val
+                    })
+                });
+                if (r.ok) {
+                    document.getElementById(isCabin ? 'h11-cabin-input' : 'h11-outside-input').value = '';
+                    poll();
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+        }
+
+        async function h11ResetOffset(isCabin) {
+            if (!confirm('Сбросить offset в 0?')) return;
+            try {
+                const r = await fetch('/api/sensors/calibration', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: isCabin ? 'h11_cabin' : 'h11_outside',
+                        value: 0
+                    })
+                });
+                if (r.ok) {
+                    poll();
+                } else {
+                    alert('Ошибка: ' + await r.text());
+                }
+            } catch (e) {
+                alert('Сеть: ' + e.message);
+            }
+        }
+
+        async function poll() {
+            try {
+                const rt = await fetch('/api/telemetry');
+                const dt = await rt.json();
+                if (dt.ok) {
+                    updateModeBanner(!!dt.emulation_mode);
+
+                    if (dt.emulation_mode) {
+                        document.getElementById('dot-elm').className = 'status-dot dot-emu';
+                        document.getElementById('dot-obd').className = 'status-dot dot-emu';
+                        document.getElementById('txt-elm').textContent = 'EMU';
+                        document.getElementById('txt-obd').textContent = 'EMU';
+                    } else {
+                        setDot('dot-elm', dt.elm_connected);
+                        setDot('dot-obd', dt.obd_responsive);
+                        document.getElementById('txt-elm').textContent =
+                            dt.elm_connected ? 'OK' : 'DOWN';
+                        document.getElementById('txt-obd').textContent =
+                            dt.obd_responsive ? 'OK' : 'WAIT';
+                    }
+
+                    document.getElementById('fuel-cnt').textContent =
+                        (dt.fuel_consumed_ml || 0).toLocaleString() + ' мл';
+                    document.getElementById('dist-cnt').textContent =
+                        (dt.distance_m || 0).toLocaleString() + ' м';
+
+                    document.getElementById('gear').textContent =
+                        (dt.gear !== null && dt.gear !== undefined)
+                            ? (dt.gear + (dt.gear_confidence ? ' (' + dt.gear_confidence + '%)' : ''))
+                            : '--';
+
+                    document.getElementById('fuel-l100').textContent =
+                        (dt.fuel_l100_avg !== null && dt.fuel_l100_avg !== undefined)
+                            ? Number(dt.fuel_l100_avg).toFixed(2)
+                            : '--';
+
+                    document.getElementById('temp-glass').textContent =
+                        (dt.temp_glass !== null && dt.temp_glass !== undefined)
+                            ? dt.temp_glass + ' °C'
+                            : '--';
+
+                    document.getElementById('temp-cabin').textContent =
+                        (dt.temp_cabin !== null && dt.temp_cabin !== undefined)
+                            ? dt.temp_cabin + ' °C'
+                            : '--';
+
+                    document.getElementById('temp-outside').textContent =
+                        (dt.temp_outside !== null && dt.temp_outside !== undefined)
+                            ? dt.temp_outside + ' °C'
+                            : '--';
+
+                    document.getElementById('condensation').textContent =
+                        (dt.condensation !== null && dt.condensation !== undefined)
+                            ? (dt.condensation ? 'ДА' : 'НЕТ')
+                            : '--';
+                }
+
+                const rd = await fetch('/api/devices');
+                const dd = await rd.json();
+                updateDevicesTable(dd.devices || []);
+                document.getElementById('udp-tx').textContent = dd.udp_tx || 0;
+                document.getElementById('udp-rx').textContent = dd.udp_rx || 0;
+
+                const rc = await fetch('/api/calibration');
+                const cd = await rc.json();
+                if (cd.ok) updateCalibration(cd);
+            } catch (e) {
+                console.error('Poll failed', e);
+            }
+        }
+
+        setInterval(poll, 2000);
+        poll();
+    </script>
+</body>
+</html>

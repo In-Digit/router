@@ -1,0 +1,395 @@
+<!-- /home/mrak/projects/ESP-IDF/esp-router2/components/web_server/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiona-Net :: Приборка</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --crystal: #00f3ff;
+            --projection: #ff7800;
+            --bg-dark: #0a0e17;
+            --bg-panel: #1a1f2d;
+            --success: #00ff00;
+            --danger: #ff3333;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0;
+            height: 100%;
+            background: var(--bg-dark);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            background-image:
+                linear-gradient(to right, rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .app {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+        }
+
+        /* -------- Верхняя панель -------- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.15);
+        }
+        .brand {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--crystal);
+            text-shadow: 0 0 10px var(--crystal);
+            letter-spacing: 3px;
+            font-size: 14px;
+        }
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .admin-link {
+            color: var(--projection);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .admin-link:hover { opacity: 1; }
+        .fs-btn {
+            background: transparent;
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            color: var(--crystal);
+            font-size: 16px;
+            width: 32px; height: 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .fs-btn:hover {
+            border-color: var(--crystal);
+            box-shadow: 0 0 8px var(--crystal);
+        }
+
+        /* -------- Основная сетка -------- */
+        .grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: 1fr auto;
+            gap: 10px;
+            padding: 10px;
+            min-height: 0;
+        }
+
+        /* -------- Спидометр (левая ячейка) -------- */
+        .speed-block {
+            grid-column: 1;
+            grid-row: 1;
+            background: rgba(26, 31, 45, 0.85);
+            border: 1px solid var(--projection);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 120, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .speed-container {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 15px;
+            line-height: 0.9;
+        }
+        .speed-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: var(--projection);
+            text-shadow: 0 0 40px rgba(255, 120, 0, 0.6);
+            font-size: clamp(160px, 42vh, 340px);
+            letter-spacing: -4px;
+        }
+        .speed-value.stale {
+            color: #444;
+            text-shadow: none;
+        }
+        .gear-indicator {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--crystal);
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+            font-size: clamp(80px, 21vh, 170px);
+            line-height: 0.9;
+        }
+        .gear-indicator.stale {
+            color: #444;
+            text-shadow: none;
+        }
+        .speed-unit {
+            font-family: 'Orbitron', sans-serif;
+            color: #888;
+            letter-spacing: 6px;
+            font-size: clamp(16px, 3vh, 30px);
+            margin-top: 8px;
+        }
+
+        /* -------- Правая колонка (4 плашки) -------- */
+        .side-block {
+            grid-column: 2;
+            grid-row: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+        .panel {
+            flex: 1;
+            background: rgba(26, 31, 45, 0.85);
+            border: 1px solid var(--crystal);
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            min-height: 0;
+        }
+        .panel .label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(10px, 1.5vh, 16px);
+            letter-spacing: 3px;
+            color: #777;
+            text-transform: uppercase;
+        }
+        .panel .value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--crystal);
+            font-size: clamp(36px, 7.5vh, 72px);
+            line-height: 1;
+            text-shadow: 0 0 12px var(--crystal);
+        }
+        .panel .value.stale {
+            color: #444;
+            text-shadow: none;
+        }
+        .panel .unit {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(10px, 1.5vh, 16px);
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* -------- Плашка расхода (4-я) -------- */
+        .panel.fuel-panel {
+            align-items: stretch;
+            padding: 8px 12px;
+        }
+        .panel.fuel-panel .label {
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .fuel-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(10px, 1.8vh, 15px);
+            color: #888;
+            margin-top: 2px;
+        }
+        .fuel-row .fuel-val {
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+        .fuel-row .fuel-val.stale {
+            color: #444;
+            text-shadow: none;
+        }
+
+        /* -------- Нижняя полоса -------- */
+        .bottom {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 6px 16px;
+            background: rgba(10, 14, 23, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(10px, 1.6vh, 15px);
+            letter-spacing: 1px;
+            color: #888;
+        }
+        .bottom .item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .bottom .item b {
+            color: #fff;
+            font-weight: 700;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+        .dot-ok  { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .dot-err { background: var(--danger);  box-shadow: 0 0 8px var(--danger); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="top-bar">
+            <span class="brand">FIONA-NET</span>
+            <div class="top-actions">
+                <a href="/admin.html" class="admin-link">ADMIN →</a>
+                <button class="fs-btn" id="fs-btn" title="На весь экран">⛶</button>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Спидометр + Передача -->
+            <div class="speed-block">
+                <div class="speed-container">
+                    <div class="speed-value stale" id="speed">--</div>
+                    <div class="gear-indicator stale" id="gear">--</div>
+                </div>
+                <div class="speed-unit">КМ/Ч</div>
+            </div>
+
+            <!-- Правая колонка: 3 плашки + расход -->
+            <div class="side-block">
+                <div class="panel">
+                    <div class="label">ОБОРОТЫ</div>
+                    <div class="value stale" id="rpm">--</div>
+                    <div class="unit">об/мин</div>
+                </div>
+                <div class="panel">
+                    <div class="label">ТЕМПЕРАТУРА</div>
+                    <div class="value stale" id="coolant">--</div>
+                    <div class="unit">°C</div>
+                </div>
+                <div class="panel">
+                    <div class="label">НАПРЯЖЕНИЕ</div>
+                    <div class="value stale" id="voltage">--</div>
+                    <div class="unit">В</div>
+                </div>
+                
+                <!-- 4-я плашка: Расход -->
+                <div class="panel fuel-panel">
+                    <div class="label">РАСХОД</div>
+                    <div class="fuel-row">
+                        <span>мгн:</span>
+                        <span class="fuel-val stale" id="fuel_rate">--</span>
+                    </div>
+                    <div class="fuel-row">
+                        <span>окно:</span>
+                        <span class="fuel-val stale" id="fuel_win">--</span>
+                    </div>
+                    <div class="fuel-row">
+                        <span>сред:</span>
+                        <span class="fuel-val stale" id="fuel_avg">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижняя полоса -->
+            <div class="bottom">
+                <span class="item">ПОТРАЧЕНО: <b><span id="fuel_l">--</span> л</b></span>
+                <span class="item">ПРОБЕГ: <b><span id="dist_km">--</span> км</b></span>
+                <span class="item"><span class="status-dot dot-err" id="dot-elm"></span>ELM</span>
+                <span class="item"><span class="status-dot dot-err" id="dot-obd"></span>OBD</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // -------- Fullscreen --------
+        const fsBtn = document.getElementById('fs-btn');
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error('Fullscreen failed:', err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // -------- Отрисовка --------
+        function setVal(id, v, decimals) {
+            const el = document.getElementById(id);
+            if (v === null || v === undefined) {
+                el.textContent = '--';
+                el.classList.add('stale');
+                return;
+            }
+            el.textContent = decimals > 0 ? Number(v).toFixed(decimals) : Math.round(v);
+            el.classList.remove('stale');
+        }
+
+        function setDot(id, ok) {
+            document.getElementById(id).className = 'status-dot ' + (ok ? 'dot-ok' : 'dot-err');
+        }
+
+        async function poll() {
+            try {
+                const r = await fetch('/api/telemetry');
+                const d = await r.json();
+                if (!d.ok) return;
+
+                setVal('speed',   d.speed,   0);
+                setVal('rpm',     d.rpm,     0);
+                setVal('coolant', d.coolant, 0);
+                setVal('voltage', d.voltage, 1);
+
+                // Передача
+                if (d.gear !== null && d.gear !== undefined) {
+                    const gearStr = (d.gear === 0) ? 'N' : d.gear.toString();
+                    setVal('gear', gearStr, 0);
+                } else {
+                    setVal('gear', null, 0);
+                }
+
+                // Расход
+                setVal('fuel_rate', d.fuel_rate_lph, 1);
+                setVal('fuel_win',  d.fuel_l100_window, 1);
+                setVal('fuel_avg',  d.fuel_l100_avg, 1);
+
+                // Округление до целого: литры и километры
+                const fuel_l = d.fuel_consumed_ml ? Math.round(d.fuel_consumed_ml / 1000) : null;
+                const dist_km = d.distance_m ? Math.round(d.distance_m / 1000) : null;
+                document.getElementById('fuel_l').textContent = fuel_l !== null ? fuel_l : '--';
+                document.getElementById('dist_km').textContent = dist_km !== null ? dist_km : '--';
+
+                setDot('dot-elm', d.elm_connected);
+                setDot('dot-obd', d.obd_responsive);
+            } catch (e) {
+                console.error('Poll failed', e);
+            }
+        }
+
+        setInterval(poll, 250);
+        poll();
+    </script>
+</body>
+</html>

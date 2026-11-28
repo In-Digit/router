@@ -1,0 +1,16 @@
+# /home/mrak/projects/ESP-IDF/esp-router2/partitions.csv
+# Partition table for esp-router2.
+# Flash: 4 MB (стандартный ESP32 dev board).
+#
+# Layout:
+#   0x1000  - bootloader  (не в таблице, прошивается отдельно)
+#   0x8000  - partition table
+#   0x9000  - NVS (24 KB)  — fuel_counter, device_registry, Wi-Fi калибровки
+#   0xf000  - PHY init (4 KB)
+#   0x10000 - factory (2 MB) — сама прошивка
+#   0x210000 - свободно до 0x400000 (2 MB) — запас на будущее (OTA, data, coredump)
+
+# Name,     Type, SubType,  Offset,   Size,     Flags
+nvs,        data, nvs,      0x9000,   0x6000,
+phy_init,   data, phy,      0xf000,   0x1000,
+factory,    app,  factory,  0x10000,  0x200000,

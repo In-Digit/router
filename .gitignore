@@ -1,0 +1,17 @@
+# ESP-IDF build artifacts
+build/
+managed_components/
+dependencies.lock
+sdkconfig.old
+
+# IDE / OS
+.vscode/
+.clangd/
+*.swp
+.DS_Store
+
+# Local installers (не часть проекта)
+*.deb
+
+# Local secrets
+secrets.h
